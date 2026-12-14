@@ -7,13 +7,14 @@
 | 赛题 | 控制类《自主巡线与指令定位小车》 |
 | 组别 | 老生竞技组 |
 | 第 1 周进展 | 团队已完成赛题分析、技术方案确定、硬件选型及采购 |
+| 第 2 周进展 | 完成 STM32F103C8T6 的引脚分配，核对外设复用和开发板排针 |
 | 定稿版本 | 开发中，预约测评前记录定稿标签或完整提交哈希 |
 
 ## 成员分工
 
-| 姓名 | 学号 | GitHub 账号 | 第 1 周负责内容 |
-| --- | --- | --- | --- |
-| 陈沛川（队长） | 公开版省略 | [@fsdgersg](https://github.com/fsdgersg) | 赛题分析和技术方案分析 |
+| 姓名 | 学号 | GitHub 账号 | 第 1 周 | 第 2 周 |
+| --- | --- | --- | --- | --- |
+| 陈沛川（队长） | 公开版省略 | [@fsdgersg](https://github.com/fsdgersg) | [赛题分析和技术方案分析](docs/weekly_reports/陈沛川/2026-12-06_第01周_陈沛川.md) | [引脚分配](docs/weekly_reports/陈沛川/2026-12-13_第02周_陈沛川.md) |
 
 ## 仓库导航
 
@@ -22,7 +23,7 @@
 | [hardware](hardware/) | [主要物料及选型依据](hardware/BOM.md)，后续补充原理图与结构资料 |
 | [software](software/) | STM32 固件的开发环境、编译与烧录说明 |
 | [test_data](test_data/) | 原始数据的记录方法与归档位置 |
-| [docs/weekly_reports](docs/weekly_reports/) | [陈沛川第 1 周个人学习周报](docs/weekly_reports/陈沛川/2026-12-06_第01周_陈沛川.md) 和 [个人周报模板](docs/weekly_reports/个人学习周报模板.md) |
+| [docs/weekly_reports](docs/weekly_reports/) | [陈沛川的个人学习周报](docs/weekly_reports/陈沛川/) 和 [个人周报模板](docs/weekly_reports/个人学习周报模板.md) |
 | [docs/design_report](docs/design_report/) | [LaTeX 源文件](docs/design_report/第三届E2杯_作品设计报告.tex)、[配图](docs/design_report/figures/) 和 [阶段稿 PDF](docs/design_report/第三届E2杯_作品设计报告.pdf) |
 
 每位成员按本人实际分工填写周报，在每周日 22:00 前提交至 `docs/weekly_reports/姓名/`。文件名使用当周周日日期、周次和姓名。预约前按[定稿与预约自检清单](docs/定稿与预约自检清单.md)核对材料。
@@ -35,7 +36,7 @@
 
 ### 固件
 
-开发环境为 STM32CubeMX 和 STM32CubeIDE for Visual Studio Code。工程使用 STM32CubeF1 HAL、CMSIS、CMake、Ninja 和 GNU Tools for STM32。当前仓库仅包含第一阶段材料，固件源码和实测日志尚未归档。[软件说明](software/README.md)列出了工程归档后的构建步骤。
+开发环境为 STM32CubeMX 和 STM32CubeIDE for Visual Studio Code。工程使用 STM32CubeF1 HAL、CMSIS、CMake、Ninja 和 GNU Tools for STM32。固件源码和实测日志尚未归档。[软件说明](software/README.md)列出了工程归档后的构建步骤。
 
 ### 设计报告
 
