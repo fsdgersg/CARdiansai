@@ -13,7 +13,7 @@
 
 | 姓名 | 学号 | GitHub 账号 | 第 1 周负责内容 |
 | --- | --- | --- | --- |
-| 陈沛川（队长） | 公开版省略 | [@fsdgersg](https://github.com/fsdgersg) | 赛题分析、技术方案确定 |
+| 陈沛川（队长） | 公开版省略 | [@fsdgersg](https://github.com/fsdgersg) | 赛题分析和技术方案分析 |
 
 ## 仓库导航
 
