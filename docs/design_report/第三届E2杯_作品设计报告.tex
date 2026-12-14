@@ -1,0 +1,244 @@
+% !TEX program = xelatex
+% =====================================================================
+% 第三届 E2 杯电子设计竞赛 —— 作品设计报告（第一阶段草稿）
+% 编译方式：XeLaTeX（Overleaf 请在 Menu -> Compiler 中选择 XeLaTeX）
+% 提交要求：定稿时须同时提交编译后的 PDF 与完整 .tex 源文件（含图片）
+% =====================================================================
+\documentclass[UTF8,a4paper,zihao=5,fontset=none]{ctexart}
+
+% ---------- 页面与版式 ----------
+\usepackage[left=2.2cm,right=2.2cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{fontspec}
+
+% 自动适配 Overleaf / Windows / macOS / Linux 常见中文字体，开箱即用
+\IfFontExistsTF{FandolSong-Regular.otf}{%
+  \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]%
+  \setCJKsansfont{FandolHei-Regular.otf}%
+  \setCJKmonofont{FandolFang-Regular.otf}%
+}{%
+  \IfFontExistsTF{SimSun}{%
+    \setCJKmainfont{SimSun}[AutoFakeBold=2.5]%
+    \setCJKsansfont{SimHei}%
+    \setCJKmonofont{FangSong}%
+  }{%
+    \IfFontExistsTF{Songti SC}{%
+      \setCJKmainfont{Songti SC}%
+      \setCJKsansfont{PingFang SC}%
+      \setCJKmonofont{STFangsong}%
+    }{%
+      \IfFontExistsTF{Source Han Serif CN}{%
+        \setCJKmainfont{Source Han Serif CN}%
+        \setCJKsansfont{Source Han Sans CN}%
+        \setCJKmonofont{Source Han Sans CN}%
+      }{%
+        \setCJKmainfont{Noto Serif CJK SC}%
+        \setCJKsansfont{Noto Sans CJK SC}%
+        \setCJKmonofont{Noto Sans CJK SC}%
+      }%
+    }%
+  }%
+}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{enumitem,float,caption,subcaption}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=EBlue,urlcolor=EBlue,citecolor=EBlue]{hyperref}
+
+\definecolor{EBlue}{HTML}{1E4E79}
+\definecolor{ETeal}{HTML}{147D73}
+\definecolor{EPale}{HTML}{F2F6FA}
+\definecolor{CodeBg}{HTML}{F7F8FA}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  columns=flexible,
+  numbers=left,
+  numberstyle=\tiny\color{gray}
+}
+
+\setlength{\parskip}{0.3em}
+\setlength{\headheight}{15pt}
+\setlist[enumerate]{nosep,leftmargin=1.8em,itemsep=0.2em}
+\setlist[itemize]{nosep,leftmargin=1.6em,itemsep=0.18em}
+
+
+% ---------- 项目资料 ----------
+\newcommand{\ProjectTitle}{自主巡线与指令定位小车}
+\newcommand{\TrackName}{控制类}
+\newcommand{\GroupName}{老生竞技组}
+\newcommand{\TeamName}{噜噜队}
+\newcommand{\TeamMembers}{陈沛川（队长），其余成员分工待补充}
+\newcommand{\GitRepoURL}{https://github.com/fsdgersg/CARdiansai}
+\newcommand{\GitTagOrHash}{待定稿}
+\hypersetup{pdftitle={自主巡线与指令定位小车（第一阶段草稿）},pdfauthor={噜噜队}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize 第三届 E\textsuperscript{2} 杯电子设计竞赛设计报告}
+\fancyhead[R]{\footnotesize \TrackName\quad 第一阶段草稿}
+\fancyfoot[C]{\footnotesize 第 \thepage 页}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\begin{center}
+  {\Large\bfseries \ProjectTitle}\\[6pt]
+  {\normalsize 第三届 E\textsuperscript{2} 杯电子设计竞赛作品设计报告（第一阶段草稿）}\\[6pt]
+\end{center}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}X@{}}
+\toprule
+\textbf{赛题方向} & \TrackName \hfill \textbf{参赛组别}\quad\GroupName \\
+\textbf{队伍名称} & \TeamName \\
+\textbf{参赛成员} & \TeamMembers \\
+\textbf{Git 仓库地址} & \href{\GitRepoURL}{\texttt{\GitRepoURL}} \\
+\textbf{定稿版本标识} & \GitTagOrHash \\
+\textbf{记录范围} & 第一周（截至 2026 年 12 月 6 日），方案选择与主要器件采购 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{摘要}\quad 小车要在白底红线赛道自主行驶，还要在田字区按蓝牙指令停车并转向。两项任务分别需要判断引导线位置和车身朝向。团队选用 STM32F103C8T6 作为主控，利用五路数字探头判断偏线方向，以左右前轮编码器测量两侧轮速，配合四路电机驱动实现差速转向。定点转向时计划用 MPU6050 测量角速度。本阶段完成赛题分析、方案确定及主要硬件采购。后续先验证红线识别，再测试两侧轮速和节点停靠精度。
+
+\noindent\textbf{关键词}\quad 红线巡线，差速转向，编码器，指令定位
+\vspace{0.3em}\hrule\vspace{0.3em}
+
+\section{系统方案设计与比较}
+\subsection{总体系统架构}
+按赛题要求\cite{task}，裁判通过蓝牙指定节点、角度或巡逻任务。小车自行判断路线并控制车轮。图~\ref{fig:sys} 中，实线表示信息传递，虚线表示主控供电。驱动板另从电源获取动力供电。
+\begin{figure}[H]
+\centering
+\input{figures/system-block.tex}
+\caption{小车的传感、决策与执行方案}\label{fig:sys}
+\end{figure}
+\subsection{关键模块方案论证}
+\begin{table}[H]
+\centering\small
+\caption{围绕识线能力和定时器资源比较两组方案}
+\begin{tabularx}{\textwidth}{@{}p{1.6cm}YYp{5.2cm}@{}}
+\toprule
+比较项 & 方案一 & 方案二 & 选型理由 \\
+\midrule
+线位检测 & 五路数字探头可直接读出各点状态。 & 摄像头可提前观察弯道，需要处理连续图像。 & 先用五路探头，简化主控处理。需在赛道材料上核验红白对比度。 \\
+轮速反馈 & 四轮独立测速能发现单轮转速异常。 & 左右各测一轮，使用两组编码器接口。 & 选左右前轮反馈，为四路电机调速留出定时器资源。后轮打滑需另行观察。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{理论分析与关键参数计算}
+\subsection{轮速与里程换算}
+设轮胎有效直径为 $D$，车轮转一圈产生的计数为 $N$。将前进方向记为正，在采样间隔 $\Delta t$ 内读到计数变化量 $\Delta n$。忽略轮胎打滑时，该轮的行程与平均线速度分别为
+\begin{equation}
+  \Delta s=\pi D\frac{\Delta n}{N},\qquad v=\frac{\Delta s}{\Delta t}.
+  \label{eq:speed}
+\end{equation}
+左右轮分别标定 $N$。若 $D$ 用米、$\Delta t$ 用秒，式~\eqref{eq:speed} 算出的速度单位为米每秒。实际停车还受滑行距离影响，后续将用车顶定位标记核对终点位置。
+
+提高项的直线测速段标称长约 $0.60\,\mathrm{m}$。按目标均速 $0.20\,\mathrm{m/s}$ 计算，单段理论用时为
+\begin{equation}
+ t_{\mathrm{ref}}=\frac{L}{v_{\mathrm{ref}}}=\frac{0.60\,\mathrm{m}}{0.20\,\mathrm{m/s}}=3.0\,\mathrm{s}.
+\end{equation}
+此结果用于安排测试。实际判定时按现场段长和整段通过时间计算均速。
+\subsection{抗干扰、保护与可靠性设计}
+计划将电机供电线与探头信号线分开布置，各模块共地。通电前核对极性和稳压输出。首次调试先使电机保持停转，检查本机急停，再逐项验证各路输出。
+
+\section{硬件与软件实现}
+\subsection{硬件电路与结构实现}
+采用四轮差速底盘，左侧由左前 A 和左后 B 轮组成，右侧由右前 D 和右后 C 轮组成。拟由 TIM3 输出四路 PWM，TIM2 和 TIM4 采集左右前轮编码器信号。五路探头置于车头，预留安装高度和前伸量的调整空间。全车外接尺寸须控制在 $220\,\mathrm{mm}\times160\,\mathrm{mm}$ 以内，核验时计入探头和线材。
+\subsection{软件架构与核心算法实现}
+正常巡线时，根据压线探头的位置估计偏差。红线偏右时，提高左侧目标轮速并降低右侧目标轮速，使车头向右转。轮速控制器依据编码器反馈修正各侧输出。若多个探头同时压线，需结合路线与上一个节点辨别路口。若五路均未检测到引导线，需单独处理丢线状态。
+
+\subsection{指令与状态转换}
+在 C 点待命时，小车接收 \texttt{GOTO} 指令并检查节点编号和目标角度。朝向以 $+y$ 轴为零度，按顺时针方向每隔 $45^\circ$ 设一档。两组对角节点任务结束后，\texttt{NEXT} 指令使小车经 J 点继续巡线。外环巡逻由 \texttt{PATROL} 指定起点。通信程序需在收到有效指令后 1 秒内回传 \texttt{OK}，并在任务完成或返回待命后分别上报 \texttt{DONE} 或 \texttt{READY}。
+
+\clearpage
+\section{测试方法与原始实测数据}
+\subsection{测试环境与记录内容}
+本阶段记录选型与采购。下表列出后续测试计划，尚无本阶段整车实测数据。测试时将留存赛道材料、光照、供电电压、量具型号、串口记录与视频。
+\begin{table}[H]
+\centering\small
+\caption{分项验证计划与原始记录内容}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}YY@{}}
+\toprule
+项目 & 测试方法 & 原始记录 \\
+\midrule
+自主巡线 & 从 A 出发，依次核对 Q1 至 Q4，检查 B 点停车。 & 起步与蜂鸣时间、各点偏差、全程用时、压线次数。 \\
+指令定位 & 在 C 点接收两组对角节点及朝向指令，分别完成停靠和返回。 & 指令与回传时间、停靠距离、方向角、返回 C 点的偏差。 \\
+直线定速 & 对 S1 至 S4 分别量取长度和通过时间。 & 每段实长、进入与离开时刻、整段均速。 \\
+外环巡逻 & 从指定节点顺时针绕行，返回后接收续行指令。 & 经过节点的顺序、起点停车时间、通过 J 和到达 B 的时刻。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{基础要求的判定方法}
+自主巡线从 A 点开始，经 C 点向上行驶，依次经过 Q1 至 Q4，最后在 B 点停车。台架测试结束后再进行全程计时。全程限时 90 秒，需分别记录起点蜂鸣、检查点通过情况以及终点停车和蜂鸣时间。
+
+指令定位从 A 点驶至 C 点待命。收到节点和角度指令后，计划分别记录确认、到位、闪灯结束和返回待命的时刻。停车距离按车顶定位标记与目标点的距离判定，朝向误差取车头箭头与目标方向的最小夹角。以位置误差不超过 30 mm、朝向误差不超过 $5^\circ$ 为满分目标\cite{task}。
+
+\subsection{提高要求的判定方法}
+每个直线段按实长与通过时间计算均速。与目标速度相差不超过 $0.02\,\mathrm{m/s}$ 时达到满分标准，还需检查是否停顿、倒退或脱线。巡逻测试从指定的 P 点出发，记录顺时针绕行一圈后是否回到同一节点。续行时应从外环接入 J 点，不经过 C 点。
+
+\section{误差分析、局限性与改进方向}
+\begin{enumerate}
+  \item \textbf{红线识别。} 赛道有白底、红色引导线和黑色边线\cite{task}。数字探头只能输出两种电平，不能直接区分三种颜色。计划在不同光照和安装高度下逐路记录电平，先判断红白能否可靠分离，再验证黑色边线对巡线的影响。
+  \item \textbf{轮胎滑移。} 四轮底盘转弯时可能出现侧滑。左右前轮的计数能反映轮速变化，仍需对照车顶标记测量车身的实际偏移。后续将按相同起点和朝向重复试验。
+  \item \textbf{转角偏差。} 若陀螺仪存在恒定零偏 $b$，积分时间为 $t$，累积角度误差约为 $bt$。计划在静止状态下估计零偏，再用车顶箭头与地面基准线核对角度。
+\end{enumerate}
+
+\clearpage
+\section{物料清单（BOM）与成员分工}
+\subsection{主要物料清单}
+表~\ref{tab:bom} 按一台小车的方案用量列出主要器件。蓝牙串口属于赛题要求，选型阶段先预留通信接口。
+\begin{table}[H]
+\centering\small
+\caption{第一阶段主要硬件选型与用途}\label{tab:bom}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}p{4.5cm}cY@{}}
+\toprule
+名称 & 型号或规格 & 数量 & 用途 \\
+\midrule
+主控板 & STM32F103C8T6 最小系统板 & 1 & 处理传感器输入，生成电机控制信号 \\
+减速电机 & MG310，带霍尔编码器 & 4 & 四轮驱动，取左右前轮信号测速 \\
+驱动模块 & TB6612 四路带稳压版 & 1 & 分别控制四台电机 \\
+巡线传感器 & 五路数字量 & 1 & 估计引导线相对车头的位置 \\
+惯性测量模块 & MPU6050 & 1 & 计划用于原地转向时估计角度 \\
+电源 & 12 V & 1 & 底盘动力与稳压模块供电 \\
+声光提示 & 低电平触发蜂鸣器、LED & 各 1 & 起停蜂鸣与指定节点停车提示 \\
+下载器 & ST-Link V2 & 1 & 程序烧录与调试 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\subsection{成员分工说明}
+\begin{table}[H]
+\centering\small
+\caption{第一周已确认的个人分工}
+\begin{tabularx}{\textwidth}{@{}p{2.8cm}p{3.2cm}Y@{}}
+\toprule
+姓名 & GitHub 用户名 & 负责工作 \\
+\midrule
+陈沛川（队长） & \texttt{@fsdgersg} & 分析赛题要求，确定技术方案。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+硬件选型与采购由团队共同完成。其他成员的具体分工将根据各自的周报补充。
+
+\section{外部资源、开源项目与 AI 工具使用披露}
+\begin{enumerate}
+  \item \textbf{AI 工具。} 使用 ChatGPT 与 Codex 辅助梳理赛题、比较方案、整理器件清单、撰写周报和编排本稿，并检查 LaTeX 编译结果。
+  \item \textbf{开发工具与外部资料。} 计划使用 STM32CubeMX 和 STM32Cube HAL 搭建工程。定稿时依据实际纳入工程的文件补充版本与来源。报告与框图基于组委会模板\cite{template}修改。
+  \item \textbf{现成模块。} 表~\ref{tab:bom} 列出了主控、驱动和传感器等器件。后续根据实物核对型号，补录其他外部帮助与硬件复用情况。
+\end{enumerate}
+\begin{thebibliography}{9}
+  \bibitem{task} 第三届 E\textsuperscript{2} 杯电子设计竞赛，控制类赛题《自主巡线与指令定位小车》，2026 年 11 月，第 1 至 3 页。
+  \bibitem{template} 第三届 E\textsuperscript{2} 杯参赛模板包，作品设计报告 LaTeX 模板与系统框图示例。
+\end{thebibliography}
+\end{document}

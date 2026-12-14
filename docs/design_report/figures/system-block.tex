@@ -1,0 +1,17 @@
+% 基于官方 system-block-example.tex 的本车信号与供电方案。
+\begin{tikzpicture}[>=Latex,font=\small,
+  blk/.style={draw=EBlue,line width=0.8pt,fill=EPale,rounded corners=3pt,align=center,inner sep=5pt,text width=3.9cm,minimum height=1.15cm},
+  core/.style={blk,draw=ETeal,fill=ETeal!8}]
+  \node[blk] (in) {\textbf{五路巡线与惯性测量}\\{\footnotesize 线位信号、角速度}};
+  \node[core,right=1.2cm of in] (mcu) {\textbf{STM32F103C8T6}\\{\footnotesize 任务决策、差速控制}};
+  \node[blk,right=1.2cm of mcu] (out) {\textbf{TB6612 四路驱动}\\{\footnotesize 左右两组 MG310 电机}};
+  \node[blk,below=0.95cm of in] (bt) {\textbf{蓝牙串口}\\{\footnotesize 任务指令、状态回传}};
+  \node[blk,below=0.95cm of mcu] (pwr) {\textbf{12 V 电源与稳压模块}\\{\footnotesize 分配动力与逻辑电源}};
+  \node[blk,below=0.95cm of out] (enc) {\textbf{左右前轮编码器}\\{\footnotesize 反馈双侧轮速}};
+  \draw[->,thick,EBlue] (in.east) -- (mcu.west);
+  \draw[->,thick,ETeal] (mcu.east) -- (out.west);
+  \draw[<->,thick,EBlue] (bt.north east) -- (mcu.south west);
+  \draw[->,thick,EBlue] (out.south) -- (enc.north);
+  \draw[->,thick,EBlue] (enc.north west) -- (mcu.south east);
+  \draw[->,thick,gray!80,dashed] (pwr.north) -- (mcu.south);
+\end{tikzpicture}
